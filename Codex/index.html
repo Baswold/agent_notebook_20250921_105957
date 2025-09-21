@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentic Notebook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <div class="left">
+          <div class="brand">
+            <div class="logo">∑</div>
+            <div class="title">Agentic Notebook</div>
+          </div>
+          <div class="note-controls">
+            <select id="notePicker" title="Notes"></select>
+            <button id="newNoteBtn" class="btn">New Note</button>
+            <button id="deleteNoteBtn" class="btn btn-ghost" title="Delete note">Delete</button>
+          </div>
+        </div>
+        <div class="right">
+          <nav class="topnav">
+            <button class="nav-btn active" data-view="notebook">Notebook</button>
+            <button class="nav-btn" data-view="chat">Chat</button>
+          </nav>
+          <select id="fontSelect" class="icon-btn" title="Editor font">
+            <option value="system-ui">System</option>
+            <option value="Inter, system-ui" selected>Inter</option>
+            <option value="'Merriweather', serif">Merriweather</option>
+            <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
+          </select>
+          <select id="fontSizeSelect" class="icon-btn" title="Editor font size">
+            <option value="14px">14</option>
+            <option value="16px" selected>16</option>
+            <option value="18px">18</option>
+            <option value="20px">20</option>
+            <option value="22px">22</option>
+          </select>
+          <button id="mdPreviewToggle" class="icon-btn" title="Markdown preview">MD</button>
+          <button id="mdFormatBtn" class="icon-btn" title="Apply Markdown formatting">Fmt</button>
+          <button id="sidebarToggleBtn" class="icon-btn" title="Toggle notes sidebar">☰</button>
+          <button id="aiPanelToggleBtn" class="icon-btn" title="Toggle AI panel">🧠</button>
+          <button id="improveNoteBtn" class="btn" title="Claude: review and improve">Improve</button>
+          <label class="switch" title="Autonomous Mode (⌘/Ctrl + K)">
+            <input type="checkbox" id="autonomousToggle" />
+            <span class="slider"></span>
+            <span class="switch-label">Autonomous</span>
+          </label>
+          <label class="switch" title="Co-author Mode (AI writes inline)">
+            <input type="checkbox" id="coauthorToggle" />
+            <span class="slider"></span>
+            <span class="switch-label">Co-author</span>
+          </label>
+          <button id="themeToggle" class="icon-btn" title="Toggle theme">☀︎</button>
+          <button id="micBtn" class="icon-btn" title="Voice capture (speech to text)">🎙</button>
+          <button id="settingsBtn" class="icon-btn" title="Settings (⌘/Ctrl + ,)">⚙︎</button>
+        </div>
+      </header>
+
+      <main id="notebookView" class="layout view active">
+        <aside class="sidebar" aria-label="Notes sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-title">Notes</div>
+            <button id="sidebarNewNoteBtn" class="icon-btn" title="New note">＋</button>
+          </div>
+          <div class="sidebar-search">
+            <input id="noteSearch" type="text" placeholder="Search notes" />
+          </div>
+          <div id="noteList" class="note-list"></div>
+        </aside>
+        <section class="editor" aria-label="Note editor">
+          <div id="editorTitle" class="editor-title" contenteditable="true" spellcheck="true" data-placeholder="Untitled"></div>
+          <div id="noteEditor" class="editor-area" contenteditable="true" spellcheck="true" data-placeholder="Start typing your ideas. Use /research, /plan, /expand, /clarify"></div>
+          <div id="slashHelper" class="slash-helper hidden"></div>
+          <div class="statusbar">
+            <div id="saveStatus" class="muted">Saved</div>
+            <div class="hint">Shortcuts: ⌘/Ctrl+S Save • / Commands • ⌘/Ctrl+K Autonomous</div>
+          </div>
+        </section>
+
+        <aside class="ai-panel" aria-label="AI Companion">
+          <div class="ai-panel-header">
+            <div class="ai-title">AI Companion</div>
+            <div class="ai-actions">
+              <button id="proposeIdeaBtn" class="btn btn-ghost" title="Reverse ideation">Propose</button>
+              <button id="clearSuggestionsBtn" class="btn btn-ghost" title="Clear unaccepted">Clear</button>
+            </div>
+          </div>
+          <div id="taskList" class="task-list"></div>
+          <div id="aiFeed" class="ai-feed"></div>
+          <div id="aiThinking" class="thinking hidden">
+            <div class="spinner"></div>
+            <div>Thinking…</div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="timeline">Timeline</button>
+            <button class="tab" data-tab="lifelines">Lifelines</button>
+            <button class="tab" data-tab="history">History</button>
+          </div>
+          <div id="timeline" class="timeline tabpanel active"></div>
+          <div id="lifelines" class="lifelines tabpanel"></div>
+          <div id="history" class="history tabpanel"></div>
+        </aside>
+      </main>
+
+      <!-- Chat View -->
+      <section id="chatView" class="view">
+        <div class="chat-wrap">
+          <header class="chat-header">
+            <div class="chat-title">Chat · <span id="chatNoteTitle">Untitled</span></div>
+          </header>
+          <div id="chatMessages" class="chat-messages"></div>
+          <div id="chatThinking" class="thinking hidden">
+            <div class="spinner"></div>
+            <div>Thinking…</div>
+          </div>
+          <footer class="chat-inputbar">
+            <textarea id="chatInput" rows="1" placeholder="Ask or brainstorm… (Shift+Enter = new line)"></textarea>
+            <div class="chat-actions">
+              <button id="chatSendBtn" class="btn">Send</button>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="settingsTitle">Settings</h2>
+          <button id="closeSettingsBtn" class="icon-btn" title="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label for="apiKeyInput">OpenAI API Key</label>
+            <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off" />
+            <div class="help-text">Stored encrypted locally with your passphrase.</div>
+          </div>
+          <div class="form-row">
+            <label for="anthropicKeyInput">Claude (Anthropic) API Key</label>
+            <input type="password" id="anthropicKeyInput" placeholder="sk-ant-..." autocomplete="off" />
+            <div class="help-text">Optional: enable Claude-powered improvements.</div>
+          </div>
+          <div class="form-row">
+            <label for="passphraseInput">Passphrase (for encryption)</label>
+            <input type="password" id="passphraseInput" placeholder="Strong passphrase" />
+          </div>
+          <div class="form-row inline">
+            <label for="processingDelayInput">Autonomous delay (ms)</label>
+            <input type="number" id="processingDelayInput" min="500" step="100" />
+          </div>
+          <div class="form-row inline">
+            <label for="modelSelect">Model</label>
+            <select id="modelSelect">
+              <option value="gpt-4o-mini" selected>gpt-4o-mini (fast/cost-effective)</option>
+              <option value="gpt-4o">gpt-4o</option>
+              <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+              <option value="gpt-4.1">gpt-4.1</option>
+            </select>
+          </div>
+          <div class="form-row inline">
+            <label for="maxTokensInput">Max tokens per response</label>
+            <input type="number" id="maxTokensInput" min="128" step="64" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="saveSettingsBtn" class="btn">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js" type="module"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  </body>
+  </html>

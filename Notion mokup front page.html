@@ -1,0 +1,219 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const App = () => {
+            return (
+                <div className="flex h-screen bg-white">
+                    {/* Sidebar */}
+                    <div className="w-[190px] border-r border-gray-200 flex flex-col">
+                        {/* Workspace header */}
+                        <div className="p-4 flex items-center justify-between border-b border-gray-100">
+                            <div className="flex items-center">
+                                <i className="fas fa-cube mr-2 text-gray-700"></i>
+                                <span className="font-medium">My workspace</span>
+                            </div>
+                            <button className="text-gray-500">
+                                <i className="fas fa-pencil-alt"></i>
+                            </button>
+                        </div>
+
+                        {/* Navigation */}
+                        <div className="flex-1 overflow-y-auto py-4">
+                            <div className="px-4 mb-2">
+                                <span className="text-xs text-gray-500 uppercase tracking-wider">Workspaces</span>
+                            </div>
+                            
+                            <NavItem icon="fas fa-home" text="Home" />
+                            <NavItem icon="fas fa-magic" text="Notion AI" active={true} />
+                            <NavItem icon="fas fa-inbox" text="Inbox" />
+                            
+                            <div className="px-4 mt-6 mb-2">
+                                <span className="text-xs text-gray-500 uppercase tracking-wider">Private</span>
+                            </div>
+                            
+                            <NavItem icon="fas fa-list" text="Weekly To-do List" />
+                            <NavItem icon="fas fa-chart-pie" text="Monthly Budget" />
+                            
+                            <div className="px-4 mt-2 mb-2">
+                                <button className="flex items-center text-sm text-gray-600 hover:text-gray-800">
+                                    <i className="fas fa-plus mr-2 text-xs"></i>
+                                    Add new
+                                </button>
+                            </div>
+                            
+                            <div className="px-4 mt-6 mb-2">
+                                <span className="text-xs text-gray-500 uppercase tracking-wider">Shared</span>
+                            </div>
+                            
+                            <div className="px-4 mt-2 mb-2">
+                                <button className="flex items-center text-sm text-gray-600 hover:text-gray-800">
+                                    <i className="fas fa-plus mr-2 text-xs"></i>
+                                    Start collaborating
+                                </button>
+                            </div>
+                            
+                            <div className="px-4 mt-6">
+                                <NavItem icon="fas fa-cog" text="Settings" />
+                                <NavItem icon="fas fa-store" text="Marketplace" />
+                                <NavItem icon="fas fa-trash" text="Trash" />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="flex-1 flex flex-col">
+                        {/* Top bar */}
+                        <div className="h-14 border-b border-gray-200 flex items-center px-6 justify-between">
+                            <h1 className="text-lg font-medium">Notion AI</h1>
+                            <div className="text-gray-500">
+                                <i className="far fa-clock"></i>
+                            </div>
+                        </div>
+
+                        {/* AI Interface */}
+                        <div className="flex-1 flex flex-col items-center justify-center p-6">
+                            <div className="max-w-3xl w-full">
+                                {/* AI Logo */}
+                                <div className="flex justify-center mb-4">
+                                    <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+                                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                {/* Question */}
+                                <h2 className="text-xl font-medium text-center mb-6">How can I help you today?</h2>
+                                
+                                {/* Input Area */}
+                                <div className="border border-gray-200 rounded-lg p-4 mb-4">
+                                    <div className="mb-2">
+                                        <button className="text-sm text-gray-500 flex items-center">
+                                            <i className="fas fa-at mr-2"></i>
+                                            Add context
+                                        </button>
+                                    </div>
+                                    
+                                    <input 
+                                        type="text" 
+                                        placeholder="Ask, search, or make anything..." 
+                                        className="w-full border-none outline-none text-gray-800 placeholder-gray-400"
+                                    />
+                                    
+                                    <div className="flex items-center justify-between mt-4">
+                                        <div className="flex space-x-4">
+                                            <button className="flex items-center text-sm text-gray-600">
+                                                <i className="fas fa-paperclip mr-2"></i>
+                                                Auto
+                                            </button>
+                                            <button className="flex items-center text-sm text-gray-600">
+                                                <i className="fas fa-search mr-2"></i>
+                                                Research
+                                            </button>
+                                            <button className="flex items-center text-sm text-gray-600">
+                                                <i className="fas fa-globe mr-2"></i>
+                                                All sources
+                                            </button>
+                                        </div>
+                                        <button className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+                                            <i className="fas fa-arrow-up"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                {/* Apps Integration */}
+                                <div className="flex items-center justify-between mb-6">
+                                    <span className="text-sm text-gray-600">Get better answers from your apps</span>
+                                    <div className="flex space-x-2">
+                                        <AppIcon icon="fas fa-paper-plane" />
+                                        <AppIcon icon="fab fa-slack" />
+                                        <AppIcon icon="fab fa-google" />
+                                        <AppIcon icon="fab fa-github" />
+                                        <AppIcon icon="fas fa-trello" />
+                                        <AppIcon icon="fab fa-discord" />
+                                        <AppIcon icon="fab fa-spotify" />
+                                        <AppIcon icon="fas fa-headphones" />
+                                        <AppIcon icon="fas fa-comment-dots" />
+                                        <AppIcon icon="fas fa-circle" />
+                                        <button className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+                                            <i className="fas fa-times text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                {/* Suggestion Buttons */}
+                                <div className="flex flex-wrap gap-2">
+                                    <SuggestionButton text="Summarize my current projects" />
+                                    <SuggestionButton text="Create a task tracker" />
+                                    <SuggestionButton text="Draft a project plan" />
+                                    <SuggestionButton text="Help me plan a trip" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Invite Members Popup */}
+                    <div className="absolute bottom-20 left-4 bg-white border border-gray-200 rounded-md shadow-sm p-3 w-64">
+                        <div className="flex justify-between items-start mb-1">
+                            <div className="flex items-center">
+                                <i className="fas fa-user-friends mr-2 text-gray-600"></i>
+                                <span className="font-medium text-sm">Invite members</span>
+                            </div>
+                            <button className="text-gray-400 hover:text-gray-600">
+                                <i className="fas fa-times text-xs"></i>
+                            </button>
+                        </div>
+                        <p className="text-xs text-gray-500">Collaborate with your team.</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // Reusable Components
+        const NavItem = ({ icon, text, active }) => {
+            return (
+                <div className={`flex items-center px-4 py-2 ${active ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-100 text-gray-700'}`}>
+                    <i className={`${icon} mr-3 w-5`}></i>
+                    <span className="text-sm">{text}</span>
+                </div>
+            );
+        };
+
+        const AppIcon = ({ icon }) => {
+            return (
+                <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-600">
+                    <i className={icon}></i>
+                </div>
+            );
+        };
+
+        const SuggestionButton = ({ text }) => {
+            return (
+                <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                    {text}
+                </button>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

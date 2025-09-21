@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-inter;
+  }
+}
+
+/* Notion-like specific styles */
+.notion-sidebar {
+  width: 240px;
+  border-right: 1px solid hsl(var(--border));
+}
+
+.notion-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.notion-editor {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.notion-page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: hsl(var(--foreground));
+  width: 100%;
+  resize: none;
+  min-height: 1.2em;
+}
+
+.notion-page-title::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+.notion-content {
+  font-size: 1rem;
+  line-height: 1.5;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: hsl(var(--foreground));
+  width: 100%;
+  min-height: 200px;
+  resize: none;
+  margin-top: 1rem;
+}
+
+.notion-content::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+/* AI suggestions panel */
+.ai-suggestion {
+  @apply bg-blue-50 border-l-4 border-blue-400 p-3 mb-3 rounded-r-md;
+  @apply dark:bg-blue-950 dark:border-blue-600;
+}
+
+.ai-suggestion.research {
+  @apply bg-green-50 border-green-400;
+  @apply dark:bg-green-950 dark:border-green-600;
+}
+
+.ai-suggestion.planning {
+  @apply bg-purple-50 border-purple-400;
+  @apply dark:bg-purple-950 dark:border-purple-600;
+}
+
+.ai-suggestion.creative {
+  @apply bg-pink-50 border-pink-400;
+  @apply dark:bg-pink-950 dark:border-pink-600;
+}
+
+/* Chat interface */
+.chat-message {
+  @apply mb-4 p-3 rounded-lg;
+}
+
+.chat-message.user {
+  @apply bg-blue-100 ml-8 dark:bg-blue-900;
+}
+
+.chat-message.ai {
+  @apply bg-gray-100 mr-8 dark:bg-gray-800;
+}
+
+/* Autonomous mode indicator */
+.autonomous-active {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Sidebar navigation */
+.nav-item {
+  @apply flex items-center px-3 py-2 text-sm rounded-md transition-colors;
+  @apply hover:bg-accent hover:text-accent-foreground;
+}
+
+.nav-item.active {
+  @apply bg-accent text-accent-foreground;
+}
+
+/* Command palette styles */
+.command-palette {
+  @apply fixed inset-0 z-50 bg-background/80 backdrop-blur-sm;
+}
+
+.command-dialog {
+  @apply fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full;
+}

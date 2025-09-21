@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Hide scrollbar for styled content overlay */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
+/* === AI Cursor Styles === */
+.ai-cursor {
+  position: absolute;
+  width: 2px;
+  height: 20px;
+  background: linear-gradient(45deg, #6366f1, #8b5cf6);
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.9;
+  display: none;
+}
+
+.ai-cursor.thinking {
+  animation: ai-pulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.6);
+}
+
+.ai-cursor .cursor-tooltip {
+  position: absolute;
+  bottom: 25px;
+  left: -40px;
+  background: rgba(139, 92, 246, 0.9);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.ai-cursor.thinking .cursor-tooltip { opacity: 1; }
+
+@keyframes ai-pulse {
+  0%, 100% { opacity: 0.9; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.1); }
+}
+
+/* AI comments visual hint */
+.ai-comment {
+  background: rgba(139, 92, 246, 0.1);
+  border-left: 3px solid #8b5cf6;
+  padding: 2px 8px;
+  margin: 4px 0;
+  border-radius: 3px;
+  font-style: italic;
+  color: #6b46c1;
+}
+
+/* Partial/complete/processing comment states */
+.partial-comment { background: rgba(139,92,246,0.05); border-left: 2px solid rgba(139,92,246,0.3); padding: 2px 4px; border-radius: 2px; animation: comment-typing 1s ease-in-out infinite; }
+.complete-comment { background: rgba(139,92,246,0.15); border-left: 3px solid #8b5cf6; padding: 2px 8px; border-radius: 3px; font-weight: 500; }
+.processing-comment { background: rgba(139,92,246,0.2); border-left: 3px solid #8b5cf6; padding: 2px 8px; border-radius: 3px; animation: processing-pulse 0.8s ease-in-out infinite; }
+@keyframes comment-typing { 0%,100%{ background-color: rgba(139,92,246,0.05);} 50%{ background-color: rgba(139,92,246,0.1);} }
+@keyframes processing-pulse { 0%,100%{ opacity: .7 } 50%{ opacity: 1 } }
+
+/* Slash command autocomplete styles (keeps consistent look if used) */
+.slash-commands-menu {
+  position: absolute;
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(6px);
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  max-height: 240px;
+  width: 320px;
+  overflow-y: auto;
+  z-index: 1100;
+}
+.slash-command-item { 
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px; 
+  cursor: pointer; 
+  font-size: 14px; 
+  border-radius: 8px;
+}
+.slash-command-item .chip {
+  background: #eef2ff; 
+  color: #3730a3; 
+  border: 1px solid #e0e7ff;
+  border-radius: 999px; 
+  padding: 2px 10px; 
+  font-weight: 600; 
+  font-size: 12px;
+}
+.slash-command-item .desc { color: #4b5563; font-size: 13px; }
+.dark .slash-command-item .desc { color: #9ca3af; }
+.slash-command-item:hover { background: #f3f4f6; }
+.slash-command-item.selected { background: #e0e7ff; }
