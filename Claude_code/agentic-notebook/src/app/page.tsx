@@ -10,6 +10,7 @@ import TopBar from '@/components/TopBar';
 import NotesPanel from '@/components/NotesPanel';
 import SharedDocumentEditor from '@/components/SharedDocumentEditor';
 import LifelinePanel from '@/components/LifelinePanel';
+import CommandPalette from '@/components/CommandPalette';
 
 export default function Home() {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -20,6 +21,7 @@ export default function Home() {
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
   const [aiSettings, setAISettings] = useState<AISettings>(DEFAULT_AI_SETTINGS);
   const [displaySettings, setDisplaySettings] = useState<DisplaySettings>(DEFAULT_DISPLAY_SETTINGS);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
     const savedNotes = storage.getNotes();
@@ -539,12 +541,89 @@ export default function Home() {
 
 
   const handleOpenCommandPalette = () => {
-    // TODO: Implement command palette
-    console.log('Opening command palette');
+    setCommandPaletteOpen(true);
   };
+
+  const handleExportNote = (format: 'markdown' | 'pdf') => {
+    if (!activeNote) return;
+
+    const exportContent = activeNote.content;
+    const exportTitle = activeNote.title || `Note ${activeNote.id}`;
+
+    if (format === 'markdown') {
+      // Export as Markdown
+      const markdownContent = `# ${exportTitle}\n\n${exportContent}`;
+      const blob = new Blob([markdownContent], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${exportTitle.replace(/[^a-z0-9]/gi, '-')}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } else if (format === 'pdf') {
+      // Export as PDF using print
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <meta charset="UTF-8">
+              <title>${exportTitle}</title>
+              <style>
+                @page { margin: 2cm; }
+                body {
+                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                  line-height: 1.6;
+                  color: #000;
+                }
+                h1 { font-size: 24pt; margin-bottom: 1em; }
+                p { margin: 0.5em 0; }
+              </style>
+            </head>
+            <body>
+              <h1>${exportTitle}</h1>
+              <div>${exportContent.replace(/\n/g, '<br>')}</div>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.onload = () => {
+          printWindow.focus();
+          printWindow.print();
+          printWindow.onafterprint = () => printWindow.close();
+        };
+      }
+    }
+  };
+
+  // Add keyboard shortcut for command palette
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd+K or Ctrl+K to open command palette
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <Layout>
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        activeNote={activeNote}
+        onCommand={handleSlashCommand}
+        onCreateNote={handleCreateNote}
+        onExport={handleExportNote}
+      />
+
       <TopBar
         autonomousMode={autonomousMode}
         onToggleAutonomous={handleToggleAutonomous}

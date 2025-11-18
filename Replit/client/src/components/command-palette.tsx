@@ -2,17 +2,23 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { 
-  Search, 
-  ClipboardList, 
-  HelpCircle, 
-  Expand, 
-  FileText, 
-  Share, 
-  Download
+import {
+  Search,
+  ClipboardList,
+  HelpCircle,
+  Expand,
+  FileText,
+  Share,
+  Download,
+  Check,
+  Copy,
+  FileDown
 } from "lucide-react";
 import { useExecuteCommand } from "@/hooks/use-ai-suggestions";
 import { getSelectedText } from "@/lib/editor";
+import { exportNote } from "@/lib/export";
+import { createShareLink, copyShareLink } from "@/lib/share";
+import { useToast } from "@/hooks/use-toast";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -32,7 +38,11 @@ interface Command {
 
 export function CommandPalette({ isOpen, onClose, noteId, noteContent }: CommandPaletteProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
   const executeCommandMutation = useExecuteCommand();
+  const { toast } = useToast();
 
   const handleSlashCommand = async (command: string) => {
     if (!noteId) return;
@@ -86,26 +96,110 @@ export function CommandPalette({ isOpen, onClose, noteId, noteContent }: Command
       category: "slash"
     },
     {
-      id: "export",
-      label: "Export Note",
-      description: "Download as Markdown or PDF",
+      id: "export-markdown",
+      label: "Export as Markdown",
+      description: "Download note as .md file",
+      icon: <FileDown className="w-4 h-4" />,
+      action: async () => {
+        try {
+          exportNote({
+            format: 'markdown',
+            noteTitle: `Note ${noteId}`,
+            noteContent: noteContent,
+            includeMetadata: true,
+            timestamp: new Date(),
+          });
+          toast({
+            title: "Export Successful",
+            description: "Note exported as Markdown",
+          });
+          onClose();
+        } catch (error) {
+          toast({
+            title: "Export Failed",
+            description: error instanceof Error ? error.message : "Failed to export note",
+            variant: "destructive",
+          });
+        }
+      },
+      category: "action"
+    },
+    {
+      id: "export-pdf",
+      label: "Export as PDF",
+      description: "Download note as PDF file",
       icon: <Download className="w-4 h-4" />,
-      action: () => {
-        // TODO: Implement export functionality
-        console.log("Export note");
-        onClose();
+      action: async () => {
+        try {
+          exportNote({
+            format: 'pdf',
+            noteTitle: `Note ${noteId}`,
+            noteContent: noteContent,
+            includeMetadata: true,
+            timestamp: new Date(),
+          });
+          toast({
+            title: "Export Successful",
+            description: "Opening print dialog for PDF export",
+          });
+          onClose();
+        } catch (error) {
+          toast({
+            title: "Export Failed",
+            description: error instanceof Error ? error.message : "Failed to export note",
+            variant: "destructive",
+          });
+        }
       },
       category: "action"
     },
     {
       id: "share",
-      label: "Share Note", 
+      label: "Share Note",
       description: "Generate shareable link",
       icon: <Share className="w-4 h-4" />,
-      action: () => {
-        // TODO: Implement share functionality
-        console.log("Share note");
-        onClose();
+      action: async () => {
+        try {
+          if (!noteId) {
+            toast({
+              title: "Error",
+              description: "No note selected",
+              variant: "destructive",
+            });
+            return;
+          }
+
+          const link = await createShareLink({
+            noteId,
+            noteTitle: `Note ${noteId}`,
+            noteContent,
+            expiresIn: 7 * 24 * 60 * 60 * 1000, // 7 days
+            allowEditing: false,
+          });
+
+          setShareLink(link.url);
+          setShowShareDialog(true);
+
+          // Automatically copy to clipboard
+          const copied = await copyShareLink(link.url);
+          if (copied) {
+            toast({
+              title: "Share Link Created",
+              description: "Link copied to clipboard",
+            });
+          } else {
+            toast({
+              title: "Share Link Created",
+              description: link.url,
+            });
+          }
+        } catch (error) {
+          toast({
+            title: "Share Failed",
+            description: error instanceof Error ? error.message : "Failed to create share link",
+            variant: "destructive",
+          });
+        }
       },
       category: "action"
     }
